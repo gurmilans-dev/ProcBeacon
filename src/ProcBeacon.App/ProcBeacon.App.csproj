@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>ProcBeacon - Local Development Workspace Inspector for Windows</AssemblyTitle>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <ProjectReference Include="../ProcBeacon.Core/ProcBeacon.Core.csproj" />
+    <ProjectReference Include="../ProcBeacon.Windows/ProcBeacon.Windows.csproj" />
+    <InternalsVisibleTo Include="ProcBeacon.App.Tests" />
+  </ItemGroup>
+  <Target Name="PrepareProcBeaconIcon" BeforeTargets="MarkupCompilePass1">
+    <PropertyGroup>
+      <ApplicationIcon>$(IntermediateOutputPath)ProcBeacon.ico</ApplicationIcon>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -File &quot;$(MSBuildProjectDirectory)\..\..\scripts\New-ProcBeaconIcon.ps1&quot; -OutputPath &quot;$(ApplicationIcon)&quot;" />
+    <ItemGroup>
+      <Resource Include="$(ApplicationIcon)" LogicalName="Assets/ProcBeacon.ico" />
+      <FileWrites Include="$(ApplicationIcon)" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,52 @@
+<UserControl x:Class="ProcBeacon.App.Views.WorkspaceSessionsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:ProcBeacon.App.Views" SizeChanged="OnSizeChanged" DataContextChanged="OnDataContextChanged">
+ <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/ProcBeacon.App;component/Themes/TaskSessionStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+ <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="14,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock Text="Sessioni avviate da ProcBeacon" Style="{StaticResource TaskLabel}" VerticalAlignment="Center"/>
+   <Button Grid.Column="1" Content="Dettagli (F4)" Command="{Binding ToggleInspectorCommand}" AutomationProperties.Name="Mostra o nascondi i dettagli della sessione"/>
+  </Grid>
+  <views:InspectorWorkbench x:Name="SessionWorkbench" Grid.Row="1" IsInspectorOpen="{Binding InspectorExpanded}" WideInspector="{Binding UsesWideInspector}" IsCompact="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=views:WorkspaceView}}">
+   <views:InspectorWorkbench.MainContent><Grid>
+    <DataGrid x:Name="SessionsGrid" ItemsSource="{Binding SessionRows}" SelectedItem="{Binding SelectedSessionRow, Mode=TwoWay}" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Sessioni gestite, identità del processo iniziale"><DataGrid.Columns>
+     <DataGridTextColumn Header="Task" Binding="{Binding Name}" Width="1.3*" MinWidth="110" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Workspace" Binding="{Binding Workspace}" Width="*" MinWidth="110" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Stato" Binding="{Binding State}" Width="88" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="PID radice" Binding="{Binding Pid}" SortMemberPath="Snapshot.Identity.ProcessId" Width="78" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+     <DataGridTextColumn Header="Avvio/richiesta" Binding="{Binding Started}" SortMemberPath="Time" Width="108" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Exit" Binding="{Binding Exit}" SortMemberPath="Snapshot.ExitCode" Width="54" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+    </DataGrid.Columns></DataGrid>
+    <TextBlock Text="Nessuna sessione in questo contesto. Gli avvii espliciti dalla tab Task configurati compariranno qui." Style="{StaticResource TaskText}" MaxWidth="430" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsSessionListEmpty, Converter={StaticResource BoolVisibility}}"/>
+   </Grid></views:InspectorWorkbench.MainContent>
+   <views:InspectorWorkbench.InspectorContent><Grid Margin="14,12,14,8"><Grid.ColumnDefinitions><ColumnDefinition x:Name="IdentityColumn"/><ColumnDefinition x:Name="IdentityGap" Width="0"/><ColumnDefinition x:Name="SessionBodyColumn" Width="0"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid x:Name="SessionIdentity"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel><TextBlock Text="{Binding SelectedSession.Definition.Name, TargetNullValue=Seleziona una sessione}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding SessionWorkspace}" Style="{StaticResource TaskLabel}" Margin="0,4,0,4"/><TextBlock Style="{StaticResource TaskLabel}"><Run Text="{Binding SelectedSession.State, Mode=OneWay}"/><Run Text=" · PID radice "/><Run Text="{Binding SelectedSession.Identity.ProcessId, Mode=OneWay, TargetNullValue=n/d, FallbackValue=n/d}"/></TextBlock></StackPanel>
+     <Button Grid.Column="1" Content="×" Style="{StaticResource IconButton}" Command="{Binding ToggleInspectorCommand}" ToolTip="Chiudi dettagli sessione (F4)" AutomationProperties.Name="Chiudi inspector sessione" VerticalAlignment="Top" Margin="8,0,0,0"/>
+    </Grid>
+    <TabControl x:Name="SessionTabs" Grid.Row="1" SelectedIndex="{Binding InspectorTab}" Margin="0,8,0,0" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" AutomationProperties.Name="Dettagli della sessione selezionata">
+     <TabItem Header="Sessione" Padding="10,6"><ScrollViewer x:Name="SessionInspector" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,10,0,8">
+      <TextBlock Text="Managed · solo processo iniziale, figli non gestiti" Style="{StaticResource TaskText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <TextBlock Text="{Binding SessionConfigurationStatus}" Style="{StaticResource TaskLabel}" Margin="0,0,0,8"/>
+      <TextBlock Text="{Binding SelectedSession.Notice}" Style="{StaticResource TaskText}" Margin="0,0,0,12"/>
+      <WrapPanel><Button Content="Apri processo →" Command="{Binding ShowProcessCommand}" Margin="0,0,8,6"/><Button Content="Apri workspace →" Command="{Binding ShowWorkspaceCommand}" Margin="0,0,0,6"/></WrapPanel>
+      <Expander Header="Identità e tempi completi" Margin="0,8,0,0"><TextBlock Text="{Binding SelectionDetails}" Style="{StaticResource TaskText}" Margin="0,8,0,8"/></Expander>
+      <Expander Header="Configurazione all’avvio" Margin="0,8,0,12"><TextBox Text="{Binding SessionDefinitionPreview, Mode=OneWay}" Style="{StaticResource TaskPreview}" MaxHeight="220" AutomationProperties.Name="Definizione congelata della sessione"/></Expander>
+      <TextBlock Text="Stop ordinato non supportato. La terminazione può perdere dati; riguarda soltanto la radice creata da ProcBeacon." Style="{StaticResource TaskText}" Margin="0,0,0,8"/>
+      <WrapPanel><Button Content="Stop non supportato" IsEnabled="False" Margin="0,0,8,6" ToolTipService.ShowOnDisabled="True" ToolTip="Nessun protocollo affidabile per .exe generici; nessun fallback forzato"/><Button Content="Termina radice…" Command="{Binding ForceCommand}" Style="{StaticResource TaskDanger}" Margin="0,0,0,6"/></WrapPanel>
+      <TextBlock Text="La chiusura normale di ProcBeacon resta bloccata durante sessioni attive, avvio, drenaggio o azioni in corso." Style="{StaticResource TaskLabel}" Margin="0,8,0,0"/>
+     </StackPanel></ScrollViewer></TabItem>
+     <TabItem Header="Output" Padding="10,6"><Grid Margin="0,8,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <WrapPanel><ComboBox Width="150" ItemsSource="{Binding OutputStreams}" SelectedIndex="{Binding OutputStream}" AutomationProperties.Name="Filtro stream output" Margin="0,0,8,6"><ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Style.Triggers><DataTrigger Binding="{Binding PauseOutput}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></ComboBox.Style></ComboBox><Button Content="Pulisci vista" Command="{Binding ClearOutputCommand}" Style="{StaticResource QuietButton}" Margin="0,0,0,6"/><CheckBox Content="Pausa vista · raccolta continua" IsChecked="{Binding PauseOutput}" VerticalAlignment="Center" Margin="8,0,0,6"/></WrapPanel>
+      <TextBox Grid.Row="1" x:Name="OutputBox" Text="{Binding OutputText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" FontFamily="{StaticResource DataFont}" FontSize="12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Output stdout e stderr della sessione selezionata" SelectionChanged="OnOutputSelection"/>
+      <Expander Grid.Row="2" Header="{Binding OutputSummary}" Margin="0,6,0,0"><ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto"><TextBlock Text="{Binding OutputStatus}" Style="{StaticResource TaskLabel}"/></ScrollViewer></Expander>
+     </Grid></TabItem>
+     <TabItem Header="Endpoint" Padding="10,6"><Grid Margin="0,8,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Expander Header="{Binding EndpointSummary}" Margin="0,0,0,8"><ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto"><TextBlock Text="{Binding EndpointStatus}" Style="{StaticResource TaskLabel}"/></ScrollViewer></Expander>
+      <DataGrid Grid.Row="1" x:Name="SessionEndpoints" ItemsSource="{Binding Endpoints}" SelectedItem="{Binding SelectedEndpoint}" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Endpoint osservati della sessione gestita"><DataGrid.Columns><DataGridTextColumn Header="Protocollo" Binding="{Binding Protocol}" Width="78" ElementStyle="{StaticResource TaskCell}"/><DataGridTextColumn Header="Locale" Binding="{Binding LocalEndpointText}" Width="*" MinWidth="140" ElementStyle="{StaticResource TaskCell}"/><DataGridTextColumn Header="Stato TCP" Binding="{Binding StateText}" Width="90" ElementStyle="{StaticResource TaskCell}"/></DataGrid.Columns></DataGrid>
+      <WrapPanel Grid.Row="2" Margin="0,8,0,0"><Button Content="Endpoint in Ports →" Command="{Binding ShowEndpointsCommand}" Margin="0,0,8,6"/><Button Content="Diagnostica in Ports →" Command="{Binding InspectPortCommand}" Margin="0,0,0,6"/></WrapPanel>
+     </Grid></TabItem>
+    </TabControl>
+   </Grid></views:InspectorWorkbench.InspectorContent>
+  </views:InspectorWorkbench>
+  <StackPanel Grid.Row="2" Margin="14,6"><TextBlock Text="{Binding SessionCount}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding Status}" Style="{StaticResource TaskStatus}" MaxHeight="48"/><TextBlock Text="Operazione in corso…" Style="{StaticResource TaskLabel}" Visibility="{Binding OperationPending, Converter={StaticResource BoolVisibility}}"/></StackPanel>
+ </Grid>
+</UserControl>

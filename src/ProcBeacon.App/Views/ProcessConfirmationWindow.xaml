@@ -1,0 +1,19 @@
+<Window x:Class="ProcBeacon.App.Views.ProcessConfirmationWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Conferma terminazione forzata" Style="{StaticResource {x:Type Window}}" Width="640" Height="480" MinWidth="520" MinHeight="440" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResize" ContentRendered="OnContentRendered">
+ <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/ProcBeacon.App;component/Themes/TaskSessionStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+ <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="Terminare questo processo?" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+  <Border Grid.Row="1" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}"
+   BorderThickness="2,0,0,0" Padding="12,8" Margin="0,0,0,12">
+   <TextBlock Text="La terminazione forzata può causare perdita di dati non salvati e transazioni. L’azione riguarda solo questo processo. Identità e criticità verranno ricontrollate. Una porta o uno stato TCP Unknown non provano la proprietà." TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
+  </Border>
+  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding Identity.ProcessId, StringFormat='PID {0}'}" Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
+   <TextBlock Text="{Binding Identity.CreatedAt, StringFormat='Creazione verificata: {0:O}'}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+   <TextBlock Text="{Binding ExecutablePath}" TextWrapping="Wrap" Margin="0,8,0,12" Foreground="{DynamicResource SecondaryBrush}"/>
+  </StackPanel></ScrollViewer>
+  <CheckBox x:Name="Acknowledgement" Grid.Row="3" Margin="0,16,0,16" AutomationProperties.Name="Conferma comprensione del rischio"><TextBlock Text="Ho compreso il rischio di perdita dei dati" TextWrapping="Wrap"/></CheckBox>
+  <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="CancelButton" Content="Annulla" IsCancel="True" Margin="{StaticResource GapRight8}"/><Button Content="Termina forzatamente" IsEnabled="{Binding IsChecked, ElementName=Acknowledgement}" Click="OnConfirm" Style="{StaticResource TaskDanger}" AutomationProperties.Name="Conferma terminazione forzata del target indicato"/></StackPanel>
+ </Grid>
+</Window>

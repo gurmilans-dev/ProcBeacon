@@ -1,0 +1,38 @@
+[
+  {
+    "file": "coreclr.dll",
+    "package": "microsoft.netcore.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/coreclr.dll",
+    "terms": "Microsoft-NET-Library.txt"
+  },
+  {
+    "file": "Microsoft.DiaSymReader.Native.amd64.dll",
+    "package": "microsoft.netcore.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/Microsoft.DiaSymReader.Native.amd64.dll",
+    "terms": "Microsoft-NET-Library.txt"
+  },
+  {
+    "file": "PresentationNative_cor3.dll",
+    "package": "microsoft.windowsdesktop.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/PresentationNative_cor3.dll",
+    "terms": "Microsoft-NET-Library.txt"
+  },
+  {
+    "file": "vcruntime140_cor3.dll",
+    "package": "microsoft.windowsdesktop.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/vcruntime140_cor3.dll",
+    "terms": "Microsoft-NET-Library.txt"
+  },
+  {
+    "file": "wpfgfx_cor3.dll",
+    "package": "microsoft.windowsdesktop.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/wpfgfx_cor3.dll",
+    "terms": "Microsoft-NET-Library.txt"
+  },
+  {
+    "file": "D3DCompiler_47_cor3.dll",
+    "package": "microsoft.windowsdesktop.app.runtime.win-x64",
+    "packagePath": "runtimes/win-x64/native/D3DCompiler_47_cor3.dll",
+    "terms": "Microsoft-Windows-SDK.txt"
+  }
+]

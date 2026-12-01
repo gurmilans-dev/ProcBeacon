@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Native Windows build inputs
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+
+# Visual assets must remain byte-for-byte intact
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary

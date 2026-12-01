@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="$(AppAssemblyDirectory)/*.dll" /></ItemGroup>
+  <Target Name="CheckAppDirectory" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(AppAssemblyDirectory)/ProcBeacon.App.dll')" Text="Set AppAssemblyDirectory to the application build being measured." />
+  </Target>
+</Project>

@@ -1,0 +1,179 @@
+<UserControl x:Class="ProcBeacon.App.Views.PerformanceView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:ProcBeacon.App.Views"
+ xmlns:vm="clr-namespace:ProcBeacon.App.ViewModels" xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+ SizeChanged="OnSizeChanged">
+ <UserControl.Resources><ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/ProcBeacon.App;component/Themes/TaskSessionStyles.xaml"/></ResourceDictionary.MergedDictionaries>
+  <Style x:Key="ResourceItem" TargetType="ListBoxItem">
+   <Setter Property="Foreground" Value="{DynamicResource SecondaryBrush}"/>
+   <Setter Property="Padding" Value="14,8"/>
+   <Setter Property="MinWidth" Value="76"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="FocusVisualStyle" Value="{DynamicResource KeyboardFocus}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="ItemBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+     <Trigger Property="IsSelected" Value="True">
+      <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}"/>
+      <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/>
+      <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="SystemValue" TargetType="TextBlock"><Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+  <Style x:Key="OverviewValue" TargetType="TextBlock" BasedOn="{StaticResource SystemValue}">
+   <Setter Property="FontSize" Value="23"/><Setter Property="Margin" Value="0,2,0,0"/>
+   <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+  </Style>
+  <Style x:Key="OverviewUnavailable" TargetType="TextBlock" BasedOn="{StaticResource TaskLabel}">
+   <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+   <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="SampleStatus" TargetType="TextBlock" BasedOn="{StaticResource TaskLabel}">
+   <Style.Triggers><DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></DataTrigger></Style.Triggers>
+  </Style>
+  <Style x:Key="OverviewPanel" TargetType="Border" BasedOn="{StaticResource Panel}">
+   <Setter Property="Margin" Value="0,0,10,10"/><Setter Property="Padding" Value="12,8"/>
+   <Style.Triggers><DataTrigger Binding="{Binding DataContext.CompactOverview, RelativeSource={RelativeSource AncestorType=views:PerformanceView}}" Value="True">
+    <Setter Property="Margin" Value="0,0,8,6"/><Setter Property="Padding" Value="12,5"/>
+   </DataTrigger></Style.Triggers>
+  </Style>
+  <Style x:Key="RankTable" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}"><Setter Property="ItemsSource" Value="{Binding DataContext.Summary.TopCpu, RelativeSource={RelativeSource AncestorType=Window}}"/><Style.Triggers><DataTrigger Binding="{Binding SelectedResource}" Value="1"><Setter Property="ItemsSource" Value="{Binding DataContext.Summary.TopMemory, RelativeSource={RelativeSource AncestorType=Window}}"/></DataTrigger></Style.Triggers></Style>
+  <DataTemplate x:Key="OverviewMetricTemplate">
+   <Border Style="{StaticResource OverviewPanel}">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+     <DockPanel LastChildFill="True">
+      <Button DockPanel.Dock="Right" Content="Dettagli →" Click="OnMetricDetails" Style="{StaticResource QuietButton}" MinHeight="26" Height="26" Padding="8,0"
+       AutomationProperties.Name="{Binding Title, StringFormat=Apri dettagli {0}}"/>
+      <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     </DockPanel>
+     <Grid Grid.Row="1" Margin="0,6,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,10,0">
+       <StackPanel Orientation="Horizontal">
+        <Path Data="M0,4 H14" Width="14" Height="8" StrokeThickness="2" Stroke="{DynamicResource ChartPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBlock Text="{Binding PrimaryLabel}" Style="{StaticResource TaskLabel}"/>
+       </StackPanel>
+       <TextBlock Text="{Binding PrimaryValue}" Style="{StaticResource OverviewValue}"/>
+       <TextBlock Text="{Binding PrimaryStatus}" Style="{StaticResource OverviewUnavailable}"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Visibility="{Binding HasSecondary, Converter={StaticResource BoolVisibility}}">
+       <StackPanel Orientation="Horizontal">
+        <Path Data="M0,4 H14" Width="14" Height="8" StrokeThickness="2" Stroke="{DynamicResource ChartSecondaryBrush}" StrokeDashArray="2,2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBlock Text="{Binding SecondaryLabel}" Style="{StaticResource TaskLabel}"/>
+       </StackPanel>
+       <TextBlock Text="{Binding SecondaryValue}" Style="{StaticResource OverviewValue}"/>
+       <TextBlock Text="{Binding SecondaryStatus}" Style="{StaticResource OverviewUnavailable}"/>
+      </StackPanel>
+     </Grid>
+     <TextBlock Grid.Row="2" Text="{Binding Scope}" Style="{StaticResource TaskLabel}" Margin="0,4,0,6"/>
+     <views:TimeSeriesChart Grid.Row="3" CompactAxes="True" Metric="{Binding Metric}"
+      History="{Binding DataContext.History, RelativeSource={RelativeSource AncestorType=views:PerformanceView}}"
+      Height="{Binding DataContext.OverviewChartHeight, RelativeSource={RelativeSource AncestorType=views:PerformanceView}}"
+      VerticalAlignment="Bottom" AutomationProperties.Name="{Binding Title, StringFormat=Storico {0} · ultimi 120 secondi}"/>
+    </Grid>
+   </Border>
+  </DataTemplate>
+ </ResourceDictionary></UserControl.Resources>
+ <Grid Margin="16,8,16,8">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,10">
+   <Grid Margin="0,0,0,6">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid Margin="0,0,12,0">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{Binding Status}" Style="{StaticResource SampleStatus}"/>
+     <TextBlock Grid.Column="1" Text="{Binding SampleQuality}" Style="{StaticResource TaskLabel}" Margin="12,0,0,0"
+      Visibility="{Binding HasIssues, Converter={StaticResource BoolVisibility}}"/>
+    </Grid>
+    <TextBlock Grid.Column="1" Text="{Binding Updated}" Style="{StaticResource TaskLabel}" Typography.NumeralAlignment="Tabular"/>
+   </Grid>
+   <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+   <ListBox x:Name="ResourceList" SelectedValuePath="Tag" SelectedValue="{Binding SelectedResource, Mode=TwoWay}"
+    SelectionChanged="OnResourceChanged" ItemContainerStyle="{StaticResource ResourceItem}"
+    Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+    AutomationProperties.Name="Vista delle risorse di sistema">
+    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+    <ListBoxItem Content="Panoramica" Tag="{x:Static vm:PerformanceViewModel.OverviewResource}"/>
+    <ListBoxItem Content="CPU"><ListBoxItem.Tag><sys:Int32>0</sys:Int32></ListBoxItem.Tag></ListBoxItem>
+    <ListBoxItem Content="Memoria"><ListBoxItem.Tag><sys:Int32>1</sys:Int32></ListBoxItem.Tag></ListBoxItem>
+    <ListBoxItem Content="Disco"><ListBoxItem.Tag><sys:Int32>2</sys:Int32></ListBoxItem.Tag></ListBoxItem>
+    <ListBoxItem Content="Rete"><ListBoxItem.Tag><sys:Int32>3</sys:Int32></ListBoxItem.Tag></ListBoxItem>
+   </ListBox>
+   </Border>
+  </StackPanel>
+  <ScrollViewer x:Name="PerformanceScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+   HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Risorse di sistema, scorrimento verticale">
+   <Grid>
+    <StackPanel Visibility="{Binding IsOverview, Converter={StaticResource BoolVisibility}}">
+     <TextBlock Text="Ultimi 120 s · le interruzioni indicano campioni mancanti"
+      Style="{StaticResource TaskLabel}" Margin="0,0,0,8"/>
+     <ItemsControl x:Name="OverviewGrid" ItemsSource="{Binding OverviewMetrics}" ItemTemplate="{StaticResource OverviewMetricTemplate}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+     </ItemsControl>
+    </StackPanel>
+    <StackPanel Margin="0,0,8,8" Visibility="{Binding IsDetail, Converter={StaticResource BoolVisibility}}">
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding ResourceName}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/><ComboBox Grid.Column="1" x:Name="DiskChoice" ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}" Visibility="{Binding IsDisk, Converter={StaticResource BoolVisibility}}" Width="240" Margin="12,0,0,0" AutomationProperties.Name="Istanza disco fisico"/></Grid><TextBlock Text="{Binding ResourceInstance}" Style="{StaticResource TaskLabel}" Visibility="{Binding IsNetwork, Converter={StaticResource BoolVisibility}}" Margin="0,6,0,0"/>
+     <WrapPanel Margin="0,8,0,8"><StackPanel Margin="0,0,32,0"><TextBlock Text="{Binding PrimaryLabel}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding PrimaryValue}" Style="{StaticResource SystemValue}"/></StackPanel><StackPanel Visibility="{Binding IsTransfer, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{Binding SecondaryLabel}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding SecondaryValue}" Style="{StaticResource SystemValue}"/></StackPanel></WrapPanel>
+     <TextBlock Text="{Binding ResourceScope}" Style="{StaticResource TaskLabel}"/>
+     <Grid Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition/>
+       <ColumnDefinition><ColumnDefinition.Style><Style TargetType="ColumnDefinition">
+        <Setter Property="Width" Value="0"/>
+        <Style.Triggers><DataTrigger Binding="{Binding ShowSideRanking}" Value="True"><Setter Property="Width" Value="16"/></DataTrigger></Style.Triggers>
+       </Style></ColumnDefinition.Style></ColumnDefinition>
+       <ColumnDefinition><ColumnDefinition.Style><Style TargetType="ColumnDefinition">
+        <Setter Property="Width" Value="0"/>
+        <Style.Triggers><DataTrigger Binding="{Binding ShowSideRanking}" Value="True">
+         <Setter Property="Width" Value="0.88*"/><Setter Property="MinWidth" Value="552"/><Setter Property="MaxWidth" Value="620"/>
+        </DataTrigger></Style.Triggers>
+       </Style></ColumnDefinition.Style></ColumnDefinition>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel>
+     <views:TimeSeriesChart x:Name="ResourceChart" Height="{Binding ChartHeight}" History="{Binding History}" Metric="{Binding SelectedChart}" Margin="0,8,0,4" AutomationProperties.Name="{Binding ResourceName, StringFormat=Storico {0} · ultimi 120 secondi}"/>
+     <WrapPanel Margin="0,0,0,12"><StackPanel Orientation="Horizontal" Margin="0,0,16,0" Visibility="{Binding IsTransfer, Converter={StaticResource BoolVisibility}}"><Path Data="M0,6 L24,6" Width="24" Height="12" Stroke="{DynamicResource ChartPrimaryBrush}" StrokeThickness="2" Margin="0,0,6,0"/><TextBlock Text="{Binding PrimaryLabel}" Style="{StaticResource TaskLabel}"/><Path Data="M0,6 L24,6" Width="24" Height="12" Stroke="{DynamicResource ChartSecondaryBrush}" StrokeThickness="2" StrokeDashArray="2,2" Margin="16,0,6,0"/><TextBlock Text="{Binding SecondaryLabel}" Style="{StaticResource TaskLabel}"/></StackPanel><TextBlock Text="120 s fino all’ultimo campione · interruzioni = campioni mancanti" Style="{StaticResource TaskLabel}"/></WrapPanel>
+     <TextBlock Text="{Binding MemoryDetail}" Margin="0,0,0,12"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource TaskText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedResource}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+      </StackPanel>
+     <StackPanel Visibility="{Binding ShowRanking, Converter={StaticResource BoolVisibility}}">
+      <StackPanel.Style><Style TargetType="StackPanel">
+       <Setter Property="Grid.Row" Value="1"/><Setter Property="Margin" Value="0,8,0,12"/>
+       <Style.Triggers><DataTrigger Binding="{Binding ShowSideRanking}" Value="True">
+        <Setter Property="Grid.Row" Value="0"/><Setter Property="Grid.Column" Value="2"/>
+       </DataTrigger></Style.Triggers>
+      </Style></StackPanel.Style><Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding RankingTitle}" Style="{StaticResource TaskText}" FontWeight="SemiBold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Apri Processes ordinati →" Command="{Binding DataContext.ShowResourceProcessesCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="12,0,0,0"/></Grid>
+      <DataGrid x:Name="ResourceProcesses" Style="{StaticResource RankTable}" CanUserSortColumns="False" MaxHeight="192" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Prime cinque letture di processo disponibili"><DataGrid.Columns>
+       <DataGridTextColumn Header="Processo" Binding="{Binding Name}" Width="*" MinWidth="145" ElementStyle="{StaticResource TaskCell}"/><DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="84" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/><DataGridTextColumn Header="CPU macchina" Binding="{Binding Cpu}" Width="110" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/><DataGridTextColumn Header="Working Set" Binding="{Binding Memory}" Width="120" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+       <DataGridTemplateColumn Header="" Width="90"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="Apri →" Command="{Binding DataContext.Summary.OpenProcessCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource QuietButton}" Height="28" Padding="8,0" AutomationProperties.Name="{Binding Name, StringFormat=Apri processo {0}}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+      </DataGrid.Columns></DataGrid><TextBlock Text="{Binding DataContext.Summary.RankingNote, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource TaskLabel}" Margin="0,6,0,0"/><TextBlock Text="{Binding DataContext.Summary.InventoryTime, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource TaskLabel}" Margin="0,4,0,0"/>
+     </StackPanel>
+     </Grid>
+     <StackPanel Visibility="{Binding IsDisk, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"><TextBlock Text="{Binding DiskBusy}" Style="{StaticResource TaskText}"/><TextBlock Text="_Total somma il throughput, senza attività aggregata. Non misura I/O per processo, latenza o saturazione." Style="{StaticResource TaskLabel}" Margin="0,6,0,0"/></StackPanel>
+     <StackPanel Visibility="{Binding IsNetwork, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"><TextBlock Text="Interfacce · selezione esplicita per somma" Style="{StaticResource TaskText}" FontWeight="SemiBold"/><TextBlock Text="VPN, bridge e schede virtuali possono rappresentare lo stesso traffico: selezionare più livelli può duplicarlo." Style="{StaticResource TaskLabel}" Margin="0,6,0,8"/>
+      <DataGrid x:Name="InterfacesGrid" ItemsSource="{Binding Interfaces}" MaxHeight="192" MinHeight="100" IsReadOnly="False" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Selezione e metriche interfacce di rete"><DataGrid.Columns>
+       <DataGridTemplateColumn Header="Somma" Width="60"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" ToolTip="Includi questa interfaccia nell’aggregato"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+       <DataGridTextColumn Header="Interfaccia" Binding="{Binding Name}" Width="*" MinWidth="145" IsReadOnly="True" ElementStyle="{StaticResource TaskCell}"/>
+       <DataGridTextColumn Header="Stato" Binding="{Binding State}" Width="104" IsReadOnly="True" ElementStyle="{StaticResource TaskCell}"/>
+       <DataGridTextColumn Header="RX /s" Binding="{Binding Receive}" Width="128" IsReadOnly="True" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+       <DataGridTextColumn Header="TX /s" Binding="{Binding Send}" Width="128" IsReadOnly="True" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+       <DataGridTextColumn Header="Cumulativi Windows" Binding="{Binding Totals}" Width="240" IsReadOnly="True" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+      </DataGrid.Columns></DataGrid>
+      <TextBlock Text="{Binding SelectedItem.Description, ElementName=InterfacesGrid}" Style="{StaticResource TaskLabel}" Margin="0,6,0,0"/>
+      <TextBlock Text="Cumulativi dall’ultimo reset dei contatori Windows, non dall’avvio di ProcBeacon. Selezione iniziale: una sola Ethernet/Wi-Fi attiva, anche virtuale." Style="{StaticResource TaskLabel}" Margin="0,6,0,0"/>
+     </StackPanel>
+     <Expander x:Name="ResourceTechnical" Header="Dettagli tecnici"><StackPanel Margin="0,8,0,8"><TextBlock Text="{Binding ResourceDetail}" Style="{StaticResource TaskText}"/><TextBlock Text="Hardware / Windows" Style="{StaticResource TaskText}" FontWeight="SemiBold" Margin="0,12,0,4"/><TextBlock Text="{Binding Hardware}" Style="{StaticResource TaskLabel}"/><TextBlock Text="n/d ≠ zero · cambio pagina: monitoraggio continuo. Sospendi agisce su tutte le viste; F5 aggiorna le sorgenti condivise." Style="{StaticResource TaskLabel}" Margin="0,8,0,0"/></StackPanel></Expander>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+  <StackPanel Grid.Row="2" Margin="0,6,0,0">
+   <Expander x:Name="SystemIssues" Margin="0,4,0,0"><Expander.Header><TextBlock Style="{StaticResource TaskLabel}"><Run Text="Processi: "/><Run Text="{Binding DataContext.Summary.ProcessCount, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding DataContext.Summary.EndpointCount, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/><Run Text=" · Segnalazioni"/></TextBlock></Expander.Header><ScrollViewer MaxHeight="112" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Style="{StaticResource TaskLabel}"><Run Text="Processi "/><Run Text="{Binding DataContext.Summary.ProcessCount, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding DataContext.Summary.EndpointCount, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/></TextBlock><TextBlock Text="{Binding DataContext.Summary.Status, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding DataContext.Summary.InventoryTime, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding DataContext.Summary.IssuesText, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource TaskText}" Margin="0,8,0,0"/>
+    <DataGrid ItemsSource="{Binding Issues}" MaxHeight="128" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Segnalazioni Performance originali"><DataGrid.Columns><DataGridTextColumn Header="Sorgente" Binding="{Binding Source}" Width="180" ElementStyle="{StaticResource TaskCell}"/><DataGridTextColumn Header="Categoria" Binding="{Binding Kind}" Width="150" ElementStyle="{StaticResource TaskCell}"/><DataGridTextColumn Header="Win32" Binding="{Binding NativeErrorCode, TargetNullValue=—}" Width="72" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/><DataGridTextColumn Header="Dettaglio" Binding="{Binding Message}" Width="*" MinWidth="240" ElementStyle="{StaticResource TaskCell}"/></DataGrid.Columns></DataGrid><TextBlock Text="{Binding SampleQuality}" Style="{StaticResource TaskLabel}"/></StackPanel></ScrollViewer></Expander>
+  </StackPanel>
+ </Grid>
+</UserControl>

@@ -1,0 +1,36 @@
+<UserControl x:Class="ProcBeacon.App.Views.WorkspaceTasksView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:ProcBeacon.App.Views" DataContextChanged="OnDataContextChanged">
+ <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/ProcBeacon.App;component/Themes/TaskSessionStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+ <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="14,8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Button Content="Nuovo task…" Command="{Binding AddCommand}" Style="{StaticResource NewTaskAction}" Margin="0,0,8,0"/>
+   <Button Grid.Column="1" Content="Avvia task…" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding StartAvailability}"/>
+   <TextBlock Grid.Column="2" Text="Avvio su richiesta" Style="{StaticResource TaskLabel}" Margin="12,0" VerticalAlignment="Center"/>
+   <Button Grid.Column="3" Content="Dettagli (F4)" Command="{Binding ToggleTaskInspectorCommand}" AutomationProperties.Name="Mostra o nascondi la configurazione del task"/>
+  </Grid>
+  <views:InspectorWorkbench x:Name="TaskWorkbench" Grid.Row="1" IsInspectorOpen="{Binding TaskInspectorExpanded}" IsCompact="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=views:WorkspaceView}}">
+   <views:InspectorWorkbench.MainContent><Grid>
+    <DataGrid x:Name="TasksGrid" ItemsSource="{Binding ConfiguredTasks}" SelectedItem="{Binding SelectedTask, Mode=TwoWay}" ColumnHeaderStyle="{StaticResource TaskHeader}" AutomationProperties.Name="Task configurati, non sessioni attive"><DataGrid.Columns>
+     <DataGridTextColumn Header="Task" Binding="{Binding Name}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Workspace" Binding="{Binding Workspace}" Width="*" MinWidth="110" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Eseguibile" Binding="{Binding Definition.Executable}" Width="1.5*" MinWidth="130" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="Ultima sessione" Binding="{Binding State}" Width="110" ElementStyle="{StaticResource TaskCell}"/>
+     <DataGridTextColumn Header="PID radice" Binding="{Binding Pid, TargetNullValue=—}" Width="78" HeaderStyle="{StaticResource NumberHeader}" ElementStyle="{StaticResource TaskNumber}"/>
+    </DataGrid.Columns></DataGrid>
+    <TextBlock Text="{Binding TaskEmptyText}" MaxWidth="430" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TaskText}" Visibility="{Binding IsTaskListEmpty, Converter={StaticResource BoolVisibility}}"/>
+   </Grid></views:InspectorWorkbench.MainContent>
+   <views:InspectorWorkbench.InspectorContent><Grid Margin="14,12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding SelectedTask.Name, TargetNullValue=Seleziona un task}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding SelectedTask.Workspace}" Style="{StaticResource TaskLabel}" Margin="0,4,0,12"/></StackPanel><Button Grid.Column="1" Content="×" Style="{StaticResource IconButton}" Command="{Binding ToggleTaskInspectorCommand}" ToolTip="Chiudi dettagli task (F4)" AutomationProperties.Name="Chiudi inspector task" VerticalAlignment="Top" Margin="8,0,0,0"/></Grid>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+     <TextBlock Text="{Binding TaskConfigurationStatus}" Style="{StaticResource TaskText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <TextBlock Text="{Binding StartAvailability}" Style="{StaticResource TaskText}" Margin="0,0,0,12"/>
+     <WrapPanel><Button Content="Modifica…" Command="{Binding EditCommand}" Margin="0,0,8,6"/><Button Content="Rimuovi configurazione" Command="{Binding RemoveCommand}" Style="{StaticResource QuietButton}" Margin="0,0,0,6"/></WrapPanel>
+     <WrapPanel Margin="0,4,0,12"><Button Content="Apri ultima sessione →" Command="{Binding OpenSessionCommand}" Margin="0,0,8,6"/><Button Content="Apri workspace →" Command="{Binding ShowTaskWorkspaceCommand}" Margin="0,0,0,6"/></WrapPanel>
+     <TextBlock Text="Definizione esatta" Style="{StaticResource TaskLabel}" Margin="0,0,0,6"/>
+     <TextBox Text="{Binding DefinitionPreview, Mode=OneWay}" Style="{StaticResource TaskPreview}" AutomationProperties.Name="Configurazione esatta del task"/>
+     <TextBlock Text="{Binding SelectedTask.Id, StringFormat=TaskId: {0}}" Style="{StaticResource TaskLabel}" Margin="0,12,0,0"/>
+    </StackPanel></ScrollViewer>
+   </Grid></views:InspectorWorkbench.InspectorContent>
+  </views:InspectorWorkbench>
+  <StackPanel Grid.Row="2" Margin="14,6"><TextBlock Text="{Binding TaskCount}" Style="{StaticResource TaskLabel}"/><TextBlock Text="{Binding Status}" Style="{StaticResource TaskStatus}" MaxHeight="48"/><TextBlock Text="Operazione in corso…" Style="{StaticResource TaskLabel}" Visibility="{Binding OperationPending, Converter={StaticResource BoolVisibility}}"/></StackPanel>
+ </Grid>
+</UserControl>
