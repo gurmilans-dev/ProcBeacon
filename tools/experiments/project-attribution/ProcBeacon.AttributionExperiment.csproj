@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
-    <PackageReference Include="System.Management" Version="10.0.15" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
     <ProjectReference Include="../../../src/ProcBeacon.Windows/ProcBeacon.Windows.csproj" />
     <InternalsVisibleTo Include="ProcBeacon.AttributionExperiment.Tests" />
   </ItemGroup>
