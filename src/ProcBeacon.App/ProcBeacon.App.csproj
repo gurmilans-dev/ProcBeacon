@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <ProjectReference Include="../ProcBeacon.Core/ProcBeacon.Core.csproj" />
     <ProjectReference Include="../ProcBeacon.Windows/ProcBeacon.Windows.csproj" />
     <InternalsVisibleTo Include="ProcBeacon.App.Tests" />
